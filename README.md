@@ -116,15 +116,21 @@ involved: the automation is monday.com's own.
 
 The panel covers the page-to-item workflow. For everything else ("what's due
 this week across the board?", "move the gift guide to next Friday"), give the
-Workspace assistant monday.com's hosted MCP server. Add it where your
-assistant's integrations are managed (for Coworker: **Customizations ›
-Integrations › Add server**):
+Workspace assistant monday.com's hosted MCP server. Add it as a personal MCP
+server in your assistant's integrations (in the upgraded assistant: **Skills**
+manager › personal MCP servers; in Coworker: **Customizations › Integrations ›
+Add server**):
 
 - **Name:** `monday`
 - **URL:** `https://mcp.monday.com/mcp` (HTTP)
 - **Authentication:** None
 - **Header:** `Authorization` = `Bearer {monday.com API token}`, with a space
   after `Bearer`. Store it as a secret where that's offered.
+
+Do **not** put this server with an `Authorization` header in a site's DA
+`mcp-servers` config sheet: the upgraded Workspace assistant ignores site-config
+MCP rows that contain credentials, and anyone who can read the site's config
+would be able to read the token.
 
 Then start a new chat session and ask "List my monday.com boards". Everyone
 using that integration acts as the token's monday.com user, so outside of
