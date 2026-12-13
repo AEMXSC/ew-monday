@@ -6,17 +6,16 @@ that connects the page an author is editing to its item on a
 
 ![A page open in Experience Workspace with the monday.com panel: the item is in Changes requested and Legal's comment flags the headline's claim](docs/img/workspace-review.png)
 
-## The problem
+## Why use it
 
-Many content teams plan their work in monday.com, not in Adobe Workfront: the
-briefs, the owners, the due dates and the review comments all live on a board.
-Authors then write the pages in Workspace, and the two never meet. Authors
-copy the brief across by hand, paste preview links into comments, and move
-statuses themselves. Nobody sees in Workspace that Legal asked for a change
-before the page goes live.
+Many content teams manage briefs, owners, due dates, and editorial sign-offs on
+monday.com boards while authoring pages in Experience Workspace. Without a live
+connection between the two, authors end up copying briefs by hand, pasting
+preview links into comments, and updating stages manually — risking missed
+review feedback before going live.
 
-This panel brings the board into Workspace and keeps it up to date as the
-author works.
+This panel brings your monday.com board right into Experience Workspace and
+keeps stage, links, and comments in sync as the author works.
 
 ## How an author uses it
 
@@ -61,7 +60,7 @@ Authors can start with the [author guide](docs/authors.md).
 
 ## Try it without an account
 
-[Open the demo](https://main--ew-monday--aemxsc.aem.page/tools/monday/monday.html?demo=1&org=aemxsc&site=frescopa26&path=/campaigns/autumn-house-blend):
+[Open the demo](https://main--ew-monday--aemxsc.aem.page/tools/monday/monday.html?demo=1):
 sample Fréscopa board data, nothing leaves the browser. Buttons at the bottom
 simulate previewing and publishing the page so you can watch the item move
 through the stages. Add `?demo=1` to the library `path` to try it inside
@@ -117,8 +116,8 @@ involved: the automation is monday.com's own.
 The panel covers the page-to-item workflow. For everything else ("what's due
 this week across the board?", "move the gift guide to next Friday"), give the
 Workspace assistant monday.com's hosted MCP server. Add it as a personal MCP
-server in your assistant's integrations (in the upgraded assistant: **Skills**
-manager › personal MCP servers; in Coworker: **Customizations › Integrations ›
+server in your assistant's integrations (in Experience Workspace: **Skills**
+manager › personal MCP servers; in CX Coworker: **Customizations › Integrations ›
 Add server**):
 
 - **Name:** `monday`
@@ -127,10 +126,9 @@ Add server**):
 - **Header:** `Authorization` = `Bearer {monday.com API token}`, with a space
   after `Bearer`. Store it as a secret where that's offered.
 
-Do **not** put this server with an `Authorization` header in a site's DA
-`mcp-servers` config sheet: the upgraded Workspace assistant ignores site-config
-MCP rows that contain credentials, and anyone who can read the site's config
-would be able to read the token.
+Do **not** store this server's `Authorization` header in a site's DA
+`mcp-servers` config sheet: anyone with config read access could read the token,
+and site-config MCP entries do not forward custom credential headers.
 
 Then start a new chat session and ask "List my monday.com boards". Everyone
 using that integration acts as the token's monday.com user, so outside of
@@ -202,9 +200,8 @@ point, so earlier previews don't change the stage.
   its own site and `da.live` (the Workspace SDK, style guide and shared
   components), network only to `da.live`, `api.monday.com`, `admin.hlx.page` and
   `admin.da.live`. Links from the board open only if they are `http(s)`.
-- **Look and feel:** the panel uses Experience Workspace's own Spectrum 2 style
-  guide and shared components (`nx-picker`, `nx-menu`) and S2 icons, loaded the
-  way [adobe-rnd/ew-extensions](https://github.com/adobe-rnd/ew-extensions) does.
+- **Look and feel:** the panel uses Experience Workspace's Spectrum 2 style
+  guide, shared components (`nx-picker`, `nx-menu`), and S2 workflow icons.
 
 ## Limits
 
@@ -216,7 +213,7 @@ point, so earlier previews don't change the stage.
 - Boards are read up to 500 items. On bigger boards the panel won't offer to create an item for an unlinked page, since it could be a duplicate.
 - If the admin status API can't be read for a site, the panel says so and
   authors set the stage by hand.
-- Tested on classic DA sites.
+- Works on DA-backed Experience Workspace sites.
 - One item per page. If two items link to the same page, the panel uses the
   first one on the board.
 
@@ -238,7 +235,7 @@ point, so earlier previews don't change the stage.
 different stages, owned by you:
 
 ```sh
-MONDAY_TOKEN=your-token node scripts/seed-board.mjs --org aemxsc --site frescopa26 --review-page campaigns/autumn-house-blend
+MONDAY_TOKEN=your-token node scripts/seed-board.mjs --org {org} --site {site} --review-page campaigns/autumn-house-blend
 ```
 
 Write the page path without a leading slash: on Windows, Git Bash turns
@@ -251,7 +248,7 @@ a legal comment, so the review warning shows straight away.
 ## Other work-management tools
 
 For teams on Wrike, Asana or Smartsheet, the panel reaches monday.com through
-one small adapter, so those tools can follow
+one small adapter, so those tools can follow.
 
 `tools/monday/api.js` is the only file that knows monday.com. It maps boards
 and items into a tool-neutral work item and implements this contract:
@@ -274,7 +271,7 @@ A Wrike, Asana or Smartsheet adapter with the same methods drops into
 
 ```sh
 npm test            # unit tests (node --test), no install needed
-npm install && npm run lint   # ESLint and Stylelint with the adobe-rnd/ew-extensions config
+npm install && npm run lint   # ESLint and Stylelint with the Experience Workspace lint config
 npx @adobe/aem-cli up   # serves the panel at http://localhost:3000
 ```
 
